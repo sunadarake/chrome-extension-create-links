@@ -18,12 +18,15 @@ if [ "$(git rev-parse HEAD)" != "$(git rev-parse '@{u}')" ]; then
   exit 1
 fi
 
-if gh release view "$tag" >/dev/null 2>&1; then
-  echo "エラー: ${tag} の Release は既に存在します" >&2
-  exit 1
-fi
-
 ./release.sh
+
+# 同じ tag で作り直せるように、既存の Release と tag を削除する
+if gh release view "$tag" >/dev/null 2>&1; then
+  gh release delete "$tag" --yes --cleanup-tag
+fi
+if git rev-parse --verify --quiet "refs/tags/${tag}" >/dev/null; then
+  git tag -d "$tag" >/dev/null
+fi
 
 notes=$(cat <<NOTES
 ## 概要
