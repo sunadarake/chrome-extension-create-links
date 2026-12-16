@@ -3,54 +3,80 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="options.css" />
     <title>Simple Create Link の設定</title>
   </head>
   <body>
     <h1>Simple Create Link の設定</h1>
 
-    <fieldset>
+    <fieldset class="card">
       <legend>出力形式</legend>
-      <label><input type="radio" name="format" value="html" /> HTML</label>
-      <label
-        ><input type="radio" name="format" value="markdown" /> Markdown</label
-      >
-      <label><input type="radio" name="format" value="wiki" /> Wiki</label>
-      <label><input type="radio" name="format" value="url" /> URLのみ</label>
-      <label
-        ><input type="radio" name="format" value="title" /> タイトルのみ</label
-      >
+      <div class="format-options">
+        <label><input type="radio" name="format" value="html" /> HTML</label>
+        <label
+          ><input type="radio" name="format" value="markdown" /> Markdown</label
+        >
+        <label><input type="radio" name="format" value="wiki" /> Wiki</label>
+        <label><input type="radio" name="format" value="url" /> URLのみ</label>
+        <label
+          ><input type="radio" name="format" value="title" />
+          タイトルのみ</label
+        >
+      </div>
     </fieldset>
 
-    <fieldset id="html-options">
+    <fieldset class="card" id="html-options">
       <legend>HTML の設定</legend>
-      <label>
-        target
+      <div class="field-row">
+        <label for="target">target</label>
         <select id="target">
           <option value="">指定しない</option>
           <option value="_blank">_blank</option>
           <option value="_self">_self</option>
         </select>
+      </div>
+      <label class="switch-row">
+        <input type="checkbox" id="noopener" role="switch" />
+        <span>rel="noopener noreferrer" を付ける</span>
       </label>
-      <label
-        ><input type="checkbox" id="noopener" /> rel="noopener noreferrer"
-        を付ける</label
-      >
     </fieldset>
 
-    <fieldset>
+    <fieldset class="card">
       <legend>タイトル</legend>
-      <label
-        ><input type="checkbox" id="tidy-title" />
-        前後の空白を除き、連続する空白を1つにする</label
-      >
+      <label class="switch-row">
+        <input type="checkbox" id="tidy-title" role="switch" />
+        <span>前後の空白を除き、連続する空白を1つにする</span>
+      </label>
     </fieldset>
 
-    <h2>プレビュー</h2>
-    <pre id="preview"></pre>
+    <section class="card preview-card">
+      <h2>プレビュー</h2>
+      <pre id="preview"></pre>
+    </section>
 
-    <button type="button" id="reset">初期値に戻す</button>
-    <span id="status"></span>
+    <div class="footer">
+      <button type="button" id="reset">初期値に戻す</button>
+      <span class="save-status" aria-live="polite">
+        <svg
+          class="icon icon-check"
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <path d="m16 9-5.5 5.5L8 12" />
+        </svg>
+        <span id="status"></span>
+      </span>
+    </div>
 
     <script type="module" src="options.js"></script>
   </body>
