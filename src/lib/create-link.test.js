@@ -62,6 +62,22 @@ describe('createLink (その他の形式)', () => {
     ).toBe('[\\[x\\]](https://e.com/a%20b_%28c%29)');
   });
 
+  it('Wiki の2行形式を作る（末尾に改行）', () => {
+    expect(
+      createLink(
+        'https://sample.com/foobar',
+        'タイトル',
+        opts({ format: 'wiki' }),
+      ),
+    ).toBe('**タイトル**\nhttps://sample.com/foobar\n');
+  });
+
+  it('Wiki ではタイトルの記号をエスケープしない', () => {
+    expect(
+      createLink('https://e.com/', '*[x]*', opts({ format: 'wiki' })),
+    ).toBe('***[x]***\nhttps://e.com/\n');
+  });
+
   it('URLのみを返す', () => {
     expect(
       createLink('https://e.com/?a=1&b=2', 'x', opts({ format: 'url' })),
@@ -90,5 +106,15 @@ describe('createLink (タイトル整形)', () => {
     expect(
       createLink('https://e.com/', '  a  b ', opts({ format: 'title' })),
     ).toBe('  a  b ');
+  });
+
+  it('Wiki でも tidyTitle を適用する', () => {
+    expect(
+      createLink(
+        'https://e.com/',
+        '  a   b ',
+        opts({ format: 'wiki', tidyTitle: true }),
+      ),
+    ).toBe('**a b**\nhttps://e.com/\n');
   });
 });

@@ -18,6 +18,8 @@ export function createLink(url, title, options) {
         .replace(/\)/g, '%29');
       return `[${text.replace(/[[\]]/g, '\\$&')}](${safeUrl})`;
     }
+    case 'wiki':
+      return `**${text}**\n${url}\n`;
     case 'url':
       return url;
     case 'title':

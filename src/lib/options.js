@@ -1,6 +1,6 @@
 /**
  * @typedef {object} Options
- * @property {'html' | 'markdown' | 'url' | 'title'} format 出力形式
+ * @property {'html' | 'markdown' | 'wiki' | 'url' | 'title'} format 出力形式
  * @property {'' | '_blank' | '_self'} target `<a>` の target。空なら属性を出さない
  * @property {boolean} noopener `rel="noopener noreferrer"` を付けるか
  * @property {boolean} tidyTitle タイトルの空白を整えるか

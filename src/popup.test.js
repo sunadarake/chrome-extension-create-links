@@ -85,4 +85,23 @@ describe('run', () => {
 
     expect(copy).toHaveBeenCalledWith('[Example](https://example.com/)');
   });
+
+  it('format=wiki のとき Wiki 形式をコピーする', async () => {
+    const copy = vi.fn(() => true);
+    const queryTabs = async () => [
+      { url: 'https://sample.com/foobar', title: 'タイトル' },
+    ];
+
+    await run({
+      queryTabs,
+      loadOptions: async () => ({ ...DEFAULT_OPTIONS, format: 'wiki' }),
+      copy,
+      messageEl,
+      close,
+    });
+
+    expect(copy).toHaveBeenCalledWith(
+      '**タイトル**\nhttps://sample.com/foobar\n',
+    );
+  });
 });

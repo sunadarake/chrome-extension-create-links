@@ -24,7 +24,7 @@
 
 拡張機能のアイコンを右クリックして「オプション」を開くと、次の設定ができる。変更はすぐに保存される。
 
-- 出力形式: HTML / Markdown / URLのみ / タイトルのみ
+- 出力形式: HTML / Markdown / Wiki / URLのみ / タイトルのみ
 - target（HTML のみ）: 指定しない / `_blank` / `_self`
 - `rel="noopener noreferrer"` を付けるか（HTML のみ）
 - タイトルの前後の空白を除き、連続する空白を1つにするか

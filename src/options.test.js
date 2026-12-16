@@ -47,6 +47,19 @@ describe('options page', () => {
     expect(q('#html-options').disabled).toBe(true);
   });
 
+  it('Wiki を選ぶと保存され、プレビューが2行になり、target/rel が無効になる', async () => {
+    await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
+
+    q('input[value="wiki"]').click();
+    await vi.waitFor(() => expect(save).toHaveBeenCalled());
+
+    expect(save).toHaveBeenCalledWith({ ...DEFAULT_OPTIONS, format: 'wiki' });
+    expect(q('#preview').textContent).toBe(
+      '**  サンプル   [ページ] のタイトル **\nhttps://example.com/page?a=1&b=2\n',
+    );
+    expect(q('#html-options').disabled).toBe(true);
+  });
+
   it('変更すると即保存し、プレビューを更新する', async () => {
     await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
 
