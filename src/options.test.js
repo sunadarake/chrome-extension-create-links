@@ -20,6 +20,7 @@ describe('options page', () => {
   it('読み込んだ設定を画面に反映する', async () => {
     await init({
       load: async () => ({
+        ...DEFAULT_OPTIONS,
         format: 'markdown',
         target: '_self',
         noopener: true,
@@ -33,6 +34,9 @@ describe('options page', () => {
     expect(q('#target').value).toBe('_self');
     expect(q('#noopener').checked).toBe(true);
     expect(q('#tidy-title').checked).toBe(true);
+    expect(q('#show-message').checked).toBe(true);
+    expect(q('#close-delay').value).toBe('0.5');
+    expect(q('#close-delay').disabled).toBe(false);
     expect(q('#preview').textContent).toBe(
       '[サンプル \\[ページ\\] のタイトル](https://example.com/page?a=1&b=2)',
     );
@@ -71,6 +75,48 @@ describe('options page', () => {
     expect(q('#status').textContent).toBe('保存しました');
   });
 
+  it('コピー後の表示を変更すると即保存する', async () => {
+    await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
+
+    q('#close-delay').value = '1.3';
+    q('#close-delay').dispatchEvent(new Event('change', { bubbles: true }));
+    await vi.waitFor(() => expect(save).toHaveBeenCalled());
+
+    expect(save).toHaveBeenCalledWith({
+      ...DEFAULT_OPTIONS,
+      closeDelaySec: 1.3,
+    });
+  });
+
+  it('メッセージ表示を OFF にすると表示時間欄を無効にし、ON に戻すと値が残る', async () => {
+    await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
+    expect(q('#close-delay').disabled).toBe(false);
+
+    q('#show-message').click();
+    await vi.waitFor(() => expect(save).toHaveBeenCalled());
+    expect(save).toHaveBeenCalledWith({
+      ...DEFAULT_OPTIONS,
+      showMessage: false,
+    });
+    expect(q('#close-delay').disabled).toBe(true);
+    expect(q('#close-delay').value).toBe('0.5');
+
+    q('#show-message').click();
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    expect(save).toHaveBeenLastCalledWith(DEFAULT_OPTIONS);
+    expect(q('#close-delay').disabled).toBe(false);
+    expect(q('#close-delay').value).toBe('0.5');
+  });
+
+  it('表示時間が範囲外のときは保存しない', async () => {
+    await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
+
+    q('#close-delay').value = '5.5';
+    q('#close-delay').dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it('初期値に戻す', async () => {
     await init({
       load: async () => ({ ...DEFAULT_OPTIONS, format: 'title' }),
@@ -83,5 +129,7 @@ describe('options page', () => {
 
     expect(save).toHaveBeenCalledWith(DEFAULT_OPTIONS);
     expect(q('input[value="html"]').checked).toBe(true);
+    expect(q('#show-message').checked).toBe(true);
+    expect(q('#close-delay').value).toBe('0.5');
   });
 });

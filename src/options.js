@@ -21,6 +21,8 @@ export async function init({ load, save, root }) {
   );
   const noopener = $('#noopener');
   const tidyTitle = $('#tidy-title');
+  const showMessage = $('#show-message');
+  const closeDelay = $('#close-delay');
   const formats = /** @type {NodeListOf<HTMLInputElement>} */ (
     root.querySelectorAll('input[name="format"]')
   );
@@ -40,6 +42,8 @@ export async function init({ load, save, root }) {
     ),
     noopener: noopener.checked,
     tidyTitle: tidyTitle.checked,
+    showMessage: showMessage.checked,
+    closeDelaySec: Number(closeDelay.value),
   });
 
   /** @param {import('./lib/options.js').Options} options */
@@ -50,6 +54,9 @@ export async function init({ load, save, root }) {
     target.value = options.target;
     noopener.checked = options.noopener;
     tidyTitle.checked = options.tidyTitle;
+    showMessage.checked = options.showMessage;
+    closeDelay.value = String(options.closeDelaySec);
+    closeDelay.disabled = !options.showMessage;
     htmlOptions.disabled = options.format !== 'html';
     preview.textContent = createLink(SAMPLE_URL, SAMPLE_TITLE, options);
   };
@@ -57,6 +64,7 @@ export async function init({ load, save, root }) {
   render(await load());
 
   root.addEventListener('change', async () => {
+    if (!closeDelay.validity.valid) return;
     const options = read();
     render(options);
     await save(options);

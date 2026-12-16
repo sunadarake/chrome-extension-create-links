@@ -2,9 +2,6 @@ import { createLink } from './lib/create-link.js';
 import { loadOptions } from './lib/options.js';
 import { copyText } from './lib/copy-text.js';
 
-// コピー成功のメッセージを見せてからポップアップを閉じるまでの時間
-export const CLOSE_DELAY_MS = 500;
-
 /**
  * 現在のタブのリンクをコピーし、結果を表示する。
  * @param {object} deps
@@ -34,9 +31,14 @@ export async function run({
       throw new Error('コピーに失敗しました');
     }
 
-    messageEl.className = 'success';
-    messageTextEl.textContent = 'コピーしました';
-    setTimeout(close, CLOSE_DELAY_MS);
+    if (options.showMessage && options.closeDelaySec > 0) {
+      messageEl.className = 'success';
+      messageTextEl.textContent = 'コピーしました';
+      // 秒→ms の浮動小数誤差を除くため丸める
+      setTimeout(close, Math.round(options.closeDelaySec * 1000));
+    } else {
+      close();
+    }
   } catch (error) {
     messageEl.className = 'error';
     messageTextEl.textContent = `エラー: ${/** @type {Error} */ (error).message}`;

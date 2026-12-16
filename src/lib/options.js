@@ -4,6 +4,8 @@
  * @property {'' | '_blank' | '_self'} target `<a>` の target。空なら属性を出さない
  * @property {boolean} noopener `rel="noopener noreferrer"` を付けるか
  * @property {boolean} tidyTitle タイトルの空白を整えるか
+ * @property {boolean} showMessage 成功メッセージを表示するか
+ * @property {number} closeDelaySec 成功メッセージを出してから閉じるまでの秒数（0〜5、0.1 刻み）
  */
 
 // 設定を触らなければ従来の出力（target="_blank" 付きの <a>）になる値
@@ -13,6 +15,8 @@ export const DEFAULT_OPTIONS = {
   target: '_blank',
   noopener: false,
   tidyTitle: false,
+  showMessage: true,
+  closeDelaySec: 0.5,
 };
 
 /** @returns {Promise<Options>} */

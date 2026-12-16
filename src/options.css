@@ -55,6 +55,27 @@ legend,
   opacity: 0.5;
 }
 
+#close-delay {
+  width: 5em;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.unit {
+  margin-left: 4px;
+  color: var(--text-muted);
+}
+
+.description {
+  margin: 12px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
 #preview {
   margin: 0;
   padding: 12px;

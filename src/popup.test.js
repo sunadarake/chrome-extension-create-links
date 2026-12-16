@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CLOSE_DELAY_MS, run } from './popup.js';
+import { run } from './popup.js';
 import { DEFAULT_OPTIONS } from './lib/options.js';
 
 const loadOptions = async () => DEFAULT_OPTIONS;
@@ -45,7 +45,9 @@ describe('run', () => {
     expect(messageTextEl.textContent).toBe('コピーしました');
     expect(messageEl.className).toBe('success');
     expect(close).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(CLOSE_DELAY_MS);
+    vi.advanceTimersByTime(499);
+    expect(close).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
     expect(close).toHaveBeenCalledOnce();
   });
 
@@ -64,7 +66,7 @@ describe('run', () => {
     expect(messageTextEl.textContent).toBe('エラー: タブが見つかりません');
     expect(messageEl.className).toBe('error');
     expect(copy).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(CLOSE_DELAY_MS);
+    vi.advanceTimersByTime(500);
     expect(close).not.toHaveBeenCalled();
   });
 
@@ -84,7 +86,7 @@ describe('run', () => {
 
     expect(messageTextEl.textContent).toBe('エラー: コピーに失敗しました');
     expect(messageEl.className).toBe('error');
-    vi.advanceTimersByTime(CLOSE_DELAY_MS);
+    vi.advanceTimersByTime(500);
     expect(close).not.toHaveBeenCalled();
   });
 
@@ -124,5 +126,91 @@ describe('run', () => {
     expect(copy).toHaveBeenCalledWith(
       '**タイトル**\nhttps://sample.com/foobar\n',
     );
+  });
+
+  it('closeDelaySec に合わせて閉じる（秒×1000 の誤差を丸める）', async () => {
+    const copy = vi.fn(() => true);
+    const queryTabs = async () => [
+      { url: 'https://example.com/', title: 'Example' },
+    ];
+
+    await run({
+      queryTabs,
+      loadOptions: async () => ({ ...DEFAULT_OPTIONS, closeDelaySec: 1.3 }),
+      copy,
+      messageEl,
+      messageTextEl,
+      close,
+    });
+
+    expect(messageTextEl.textContent).toBe('コピーしました');
+    vi.advanceTimersByTime(1299);
+    expect(close).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it('closeDelaySec が 0 のときはメッセージを出さず即閉じる', async () => {
+    const copy = vi.fn(() => true);
+    const queryTabs = async () => [
+      { url: 'https://example.com/', title: 'Example' },
+    ];
+
+    await run({
+      queryTabs,
+      loadOptions: async () => ({ ...DEFAULT_OPTIONS, closeDelaySec: 0 }),
+      copy,
+      messageEl,
+      messageTextEl,
+      close,
+    });
+
+    expect(copy).toHaveBeenCalledOnce();
+    expect(messageTextEl.textContent).toBe('');
+    expect(messageEl.className).toBe('');
+    expect(close).toHaveBeenCalledOnce();
+    vi.advanceTimersByTime(500);
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it('showMessage が false のときもメッセージを出さず即閉じる', async () => {
+    const copy = vi.fn(() => true);
+    const queryTabs = async () => [
+      { url: 'https://example.com/', title: 'Example' },
+    ];
+
+    await run({
+      queryTabs,
+      loadOptions: async () => ({ ...DEFAULT_OPTIONS, showMessage: false }),
+      copy,
+      messageEl,
+      messageTextEl,
+      close,
+    });
+
+    expect(copy).toHaveBeenCalledOnce();
+    expect(messageTextEl.textContent).toBe('');
+    expect(messageEl.className).toBe('');
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it('showMessage が false でもコピー失敗時はエラーを表示し閉じない', async () => {
+    const queryTabs = async () => [
+      { url: 'https://example.com/', title: 'Example' },
+    ];
+
+    await run({
+      queryTabs,
+      loadOptions: async () => ({ ...DEFAULT_OPTIONS, showMessage: false }),
+      copy: () => false,
+      messageEl,
+      messageTextEl,
+      close,
+    });
+
+    expect(messageTextEl.textContent).toBe('エラー: コピーに失敗しました');
+    expect(messageEl.className).toBe('error');
+    vi.advanceTimersByTime(500);
+    expect(close).not.toHaveBeenCalled();
   });
 });
