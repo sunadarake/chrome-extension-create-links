@@ -17,6 +17,11 @@ description: AGENTS.mdを更新してからgit commitする
 3. `AGENTS.md` の記述が現在のコードと一致しているか確認し、必要な箇所だけ更新する
 4. `AGENTS.md` を含む変更を `git add` し、`git commit -q` で1つのコミットにまとめる
 
+## docs/ の扱い
+- `AGENTS.md` が 150 行を超えるか、1 行が極端に長い記述が目立つときは、commit の前に Skill ツールで `refactor-agents-md` を実行して整理・分割する
+- 手順 3 の一致確認は `docs/` も対象にし、`git add` にも含める
+- すでに `docs/` に分けてある場合は、該当する `docs/` のファイルを更新し、`AGENTS.md` の肥大化を防ぐ
+
 ## ログ
 - 正常時は出力を小さくし、成功時の詳細は表示しない
 - 失敗したときだけエラー内容を表示する
@@ -42,4 +47,6 @@ description: AGENTS.mdを更新してからgit commitする
 - push はしない
 
 ## 報告
+報告・質問は日本語で書く。
+
 完了後、AGENTS.mdの変更点（なければ「変更なし」）、コミットメッセージ、対象ファイルを簡潔に報告する
