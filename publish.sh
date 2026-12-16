@@ -1,11 +1,13 @@
 #!/bin/bash
-# release/ の zip を GitHub Release として公開するスクリプト。
+# tmp で zip をビルドして GitHub Release として公開するスクリプト。
 set -euo pipefail
 
 version=$(jq -r .version manifest.json)
 tag="v${version}"
 app_name=$(basename "$PWD")
-zip_path="release/${app_name}-v${version}.zip"
+tmp_dir=$(mktemp -d)
+trap 'rm -rf "$tmp_dir"' EXIT
+zip_path="${tmp_dir}/${app_name}-v${version}.zip"
 
 # Release を作ると tag は既定ブランチの先頭に付くため、
 # 未コミット・未 push の内容が Release から漏れないようにする
@@ -18,7 +20,8 @@ if [ "$(git rev-parse HEAD)" != "$(git rev-parse '@{u}')" ]; then
   exit 1
 fi
 
-./release.sh
+# manifest.json と icons/ と src/ を tmp の zip に圧縮（テストファイルは含めない）
+zip -r "$zip_path" manifest.json icons src -x "*.test.js" "*.DS_Store"
 
 # 同じ tag で作り直せるように、既存の Release と tag を削除する
 if gh release view "$tag" >/dev/null 2>&1; then

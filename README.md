@@ -49,6 +49,6 @@ pnpm test            # テスト (vitest)
 pnpm run lint        # ESLint
 pnpm run typecheck   # 型チェック (tsc --checkJs)
 pnpm run format      # Prettier で整形
-./release.sh         # release/ に配布用 zip を作成
+./run.sh             # release/ に配布用 zip を作成
 ./publish.sh         # GitHub に Release を公開
 ```
