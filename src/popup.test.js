@@ -7,12 +7,16 @@ const loadOptions = async () => DEFAULT_OPTIONS;
 describe('run', () => {
   /** @type {HTMLElement} */
   let messageEl;
+  /** @type {HTMLElement} */
+  let messageTextEl;
   /** @type {import('vitest').Mock} */
   let close;
 
   beforeEach(() => {
     vi.useFakeTimers();
     messageEl = document.createElement('div');
+    messageTextEl = document.createElement('span');
+    messageEl.append(messageTextEl);
     close = vi.fn();
   });
 
@@ -26,12 +30,19 @@ describe('run', () => {
       { url: 'https://example.com/', title: 'Example' },
     ];
 
-    await run({ queryTabs, loadOptions, copy, messageEl, close });
+    await run({
+      queryTabs,
+      loadOptions,
+      copy,
+      messageEl,
+      messageTextEl,
+      close,
+    });
 
     expect(copy).toHaveBeenCalledWith(
       '<a href="https://example.com/" target="_blank">Example</a>',
     );
-    expect(messageEl.textContent).toBe('✅ コピーしました');
+    expect(messageTextEl.textContent).toBe('コピーしました');
     expect(messageEl.className).toBe('success');
     expect(close).not.toHaveBeenCalled();
     vi.advanceTimersByTime(CLOSE_DELAY_MS);
@@ -46,10 +57,11 @@ describe('run', () => {
       loadOptions,
       copy,
       messageEl,
+      messageTextEl,
       close,
     });
 
-    expect(messageEl.textContent).toBe('❌ エラー: タブが見つかりません');
+    expect(messageTextEl.textContent).toBe('エラー: タブが見つかりません');
     expect(messageEl.className).toBe('error');
     expect(copy).not.toHaveBeenCalled();
     vi.advanceTimersByTime(CLOSE_DELAY_MS);
@@ -61,9 +73,16 @@ describe('run', () => {
       { url: 'https://example.com/', title: 'Example' },
     ];
 
-    await run({ queryTabs, loadOptions, copy: () => false, messageEl, close });
+    await run({
+      queryTabs,
+      loadOptions,
+      copy: () => false,
+      messageEl,
+      messageTextEl,
+      close,
+    });
 
-    expect(messageEl.textContent).toBe('❌ エラー: コピーに失敗しました');
+    expect(messageTextEl.textContent).toBe('エラー: コピーに失敗しました');
     expect(messageEl.className).toBe('error');
     vi.advanceTimersByTime(CLOSE_DELAY_MS);
     expect(close).not.toHaveBeenCalled();
@@ -80,6 +99,7 @@ describe('run', () => {
       loadOptions: async () => ({ ...DEFAULT_OPTIONS, format: 'markdown' }),
       copy,
       messageEl,
+      messageTextEl,
       close,
     });
 
@@ -97,6 +117,7 @@ describe('run', () => {
       loadOptions: async () => ({ ...DEFAULT_OPTIONS, format: 'wiki' }),
       copy,
       messageEl,
+      messageTextEl,
       close,
     });
 

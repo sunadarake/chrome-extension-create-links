@@ -12,9 +12,17 @@ export const CLOSE_DELAY_MS = 500;
  * @param {() => Promise<import('./lib/options.js').Options>} deps.loadOptions
  * @param {(text: string) => boolean} deps.copy
  * @param {HTMLElement} deps.messageEl
+ * @param {HTMLElement} deps.messageTextEl
  * @param {() => void} deps.close
  */
-export async function run({ queryTabs, loadOptions, copy, messageEl, close }) {
+export async function run({
+  queryTabs,
+  loadOptions,
+  copy,
+  messageEl,
+  messageTextEl,
+  close,
+}) {
   try {
     const [[tab], options] = await Promise.all([queryTabs(), loadOptions()]);
 
@@ -27,11 +35,11 @@ export async function run({ queryTabs, loadOptions, copy, messageEl, close }) {
     }
 
     messageEl.className = 'success';
-    messageEl.textContent = '✅ コピーしました';
+    messageTextEl.textContent = 'コピーしました';
     setTimeout(close, CLOSE_DELAY_MS);
   } catch (error) {
     messageEl.className = 'error';
-    messageEl.textContent = `❌ エラー: ${/** @type {Error} */ (error).message}`;
+    messageTextEl.textContent = `エラー: ${/** @type {Error} */ (error).message}`;
   }
 }
 
@@ -45,6 +53,9 @@ document.addEventListener('DOMContentLoaded', () =>
     loadOptions,
     copy: copyText,
     messageEl: /** @type {HTMLElement} */ (document.getElementById('message')),
+    messageTextEl: /** @type {HTMLElement} */ (
+      document.getElementById('message-text')
+    ),
     close: () => window.close(),
   }),
 );

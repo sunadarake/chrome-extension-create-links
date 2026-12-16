@@ -15,6 +15,28 @@ body {
   line-height: 1.5;
 }
 
+#message .icon {
+  display: none;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+#message .icon-loading {
+  display: inline-block;
+}
+
+#message.success .icon-loading,
+#message.error .icon-loading {
+  display: none;
+}
+
+#message.success .icon-success,
+#message.error .icon-error {
+  display: inline-block;
+}
+
 #message.success {
   color: #2e7d32;
 }
