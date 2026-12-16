@@ -2,7 +2,7 @@
 
 現在のタブのURLとタイトルを `<a href="URL" target="_blank">タイトル</a>` 形式でクリップボードにコピーするChrome拡張機能（Manifest V3）。
 拡張機能のアイコンをクリックするとポップアップが開き、コピー後に自動で閉じる。
-出力形式（HTML / Markdown / Wiki / URLのみ / タイトルのみ）、target、rel、タイトル整形、コピー後の成功メッセージの表示・表示時間はオプションページで設定でき、`chrome.storage.local` に保存する。初期値は上記の形式。
+出力形式（HTML / Markdown / Wiki / URLのみ / タイトルのみ）、target、rel、タイトル整形、コピー後の成功メッセージの表示・表示時間はオプションページで設定でき、「保存」ボタンを押すと `chrome.storage.local` に保存する。初期値は上記の形式。
 
 ## 技術スタック
 - 言語: JavaScript（ES Modules。バンドラなし、型は JSDoc + `tsc --checkJs`）

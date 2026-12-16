@@ -95,6 +95,23 @@ legend,
   gap: 16px;
 }
 
+.footer-actions {
+  display: flex;
+  gap: 8px;
+}
+
+#save {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+#save:hover {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+  color: var(--accent-text);
+}
+
 .save-status {
   display: inline-flex;
   align-items: center;

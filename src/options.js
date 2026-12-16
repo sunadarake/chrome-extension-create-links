@@ -6,7 +6,7 @@ const SAMPLE_URL = 'https://example.com/page?a=1&b=2';
 const SAMPLE_TITLE = '  サンプル   [ページ] のタイトル ';
 
 /**
- * 設定を画面に反映し、変更を即保存する。
+ * 設定を画面に反映し、保存ボタンで保存する。
  * @param {object} deps
  * @param {() => Promise<import('./lib/options.js').Options>} deps.load
  * @param {(options: import('./lib/options.js').Options) => Promise<void>} deps.save
@@ -31,6 +31,9 @@ export async function init({ load, save, root }) {
   );
   const preview = /** @type {HTMLElement} */ (root.querySelector('#preview'));
   const status = /** @type {HTMLElement} */ (root.querySelector('#status'));
+  const saveButton = /** @type {HTMLButtonElement} */ (
+    root.querySelector('#save')
+  );
 
   /** @returns {import('./lib/options.js').Options} */
   const read = () => ({
@@ -63,18 +66,20 @@ export async function init({ load, save, root }) {
 
   render(await load());
 
-  root.addEventListener('change', async () => {
+  root.addEventListener('change', () => {
+    render(read());
+    status.textContent = '';
+  });
+
+  saveButton.addEventListener('click', async () => {
     if (!closeDelay.validity.valid) return;
-    const options = read();
-    render(options);
-    await save(options);
+    await save(read());
     status.textContent = '保存しました';
   });
 
-  root.querySelector('#reset')?.addEventListener('click', async () => {
+  root.querySelector('#reset')?.addEventListener('click', () => {
     render(DEFAULT_OPTIONS);
-    await save(DEFAULT_OPTIONS);
-    status.textContent = '初期値に戻しました';
+    status.textContent = '';
   });
 }
 

@@ -51,35 +51,48 @@ describe('options page', () => {
     expect(q('#html-options').disabled).toBe(true);
   });
 
-  it('Wiki を選ぶと保存され、プレビューが2行になり、target/rel が無効になる', async () => {
+  it('Wiki を選ぶとプレビューが更新され、保存ボタンで保存される', async () => {
     await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
 
     q('input[value="wiki"]').click();
-    await vi.waitFor(() => expect(save).toHaveBeenCalled());
 
-    expect(save).toHaveBeenCalledWith({ ...DEFAULT_OPTIONS, format: 'wiki' });
+    expect(save).not.toHaveBeenCalled();
     expect(q('#preview').textContent).toBe(
       '**  サンプル   [ページ] のタイトル **\nhttps://example.com/page?a=1&b=2\n',
     );
     expect(q('#html-options').disabled).toBe(true);
-  });
 
-  it('変更すると即保存し、プレビューを更新する', async () => {
-    await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
-
-    q('#noopener').click();
+    q('#save').click();
     await vi.waitFor(() => expect(save).toHaveBeenCalled());
 
-    expect(save).toHaveBeenCalledWith({ ...DEFAULT_OPTIONS, noopener: true });
-    expect(q('#preview').textContent).toContain('rel="noopener noreferrer"');
+    expect(save).toHaveBeenCalledWith({ ...DEFAULT_OPTIONS, format: 'wiki' });
     expect(q('#status').textContent).toBe('保存しました');
   });
 
-  it('コピー後の表示を変更すると即保存する', async () => {
+  it('変更しても保存ボタンを押すまで保存しない', async () => {
+    await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
+
+    q('#noopener').click();
+
+    expect(save).not.toHaveBeenCalled();
+    expect(q('#preview').textContent).toContain('rel="noopener noreferrer"');
+    expect(q('#status').textContent).toBe('');
+
+    q('#save').click();
+    await vi.waitFor(() => expect(save).toHaveBeenCalled());
+
+    expect(save).toHaveBeenCalledWith({ ...DEFAULT_OPTIONS, noopener: true });
+    expect(q('#status').textContent).toBe('保存しました');
+  });
+
+  it('コピー後の表示を変更すると保存ボタンで保存する', async () => {
     await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
 
     q('#close-delay').value = '1.3';
     q('#close-delay').dispatchEvent(new Event('change', { bubbles: true }));
+    expect(save).not.toHaveBeenCalled();
+
+    q('#save').click();
     await vi.waitFor(() => expect(save).toHaveBeenCalled());
 
     expect(save).toHaveBeenCalledWith({
@@ -93,31 +106,31 @@ describe('options page', () => {
     expect(q('#close-delay').disabled).toBe(false);
 
     q('#show-message').click();
-    await vi.waitFor(() => expect(save).toHaveBeenCalled());
-    expect(save).toHaveBeenCalledWith({
-      ...DEFAULT_OPTIONS,
-      showMessage: false,
-    });
     expect(q('#close-delay').disabled).toBe(true);
     expect(q('#close-delay').value).toBe('0.5');
 
     q('#show-message').click();
-    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
-    expect(save).toHaveBeenLastCalledWith(DEFAULT_OPTIONS);
     expect(q('#close-delay').disabled).toBe(false);
     expect(q('#close-delay').value).toBe('0.5');
+    expect(save).not.toHaveBeenCalled();
+
+    q('#save').click();
+    await vi.waitFor(() => expect(save).toHaveBeenCalled());
+    expect(save).toHaveBeenCalledWith(DEFAULT_OPTIONS);
   });
 
-  it('表示時間が範囲外のときは保存しない', async () => {
+  it('表示時間が範囲外のときは保存ボタンを押しても保存しない', async () => {
     await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
 
     q('#close-delay').value = '5.5';
     q('#close-delay').dispatchEvent(new Event('change', { bubbles: true }));
+    q('#save').click();
 
     expect(save).not.toHaveBeenCalled();
+    expect(q('#status').textContent).toBe('');
   });
 
-  it('初期値に戻す', async () => {
+  it('初期値に戻すと画面に反映し、保存ボタンで保存する', async () => {
     await init({
       load: async () => ({ ...DEFAULT_OPTIONS, format: 'title' }),
       save,
@@ -125,11 +138,14 @@ describe('options page', () => {
     });
 
     q('#reset').click();
-    await vi.waitFor(() => expect(save).toHaveBeenCalled());
 
-    expect(save).toHaveBeenCalledWith(DEFAULT_OPTIONS);
+    expect(save).not.toHaveBeenCalled();
     expect(q('input[value="html"]').checked).toBe(true);
     expect(q('#show-message').checked).toBe(true);
     expect(q('#close-delay').value).toBe('0.5');
+
+    q('#save').click();
+    await vi.waitFor(() => expect(save).toHaveBeenCalled());
+    expect(save).toHaveBeenCalledWith(DEFAULT_OPTIONS);
   });
 });
