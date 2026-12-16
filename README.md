@@ -44,11 +44,11 @@ MIT
 ## 開発
 
 ```bash
-npm install          # 依存のインストール
-npm test             # テスト (vitest)
-npm run lint         # ESLint
-npm run typecheck    # 型チェック (tsc --checkJs)
-npm run format       # Prettier で整形
+pnpm install         # 依存のインストール
+pnpm test            # テスト (vitest)
+pnpm run lint        # ESLint
+pnpm run typecheck   # 型チェック (tsc --checkJs)
+pnpm run format      # Prettier で整形
 ./release.sh         # release/ に配布用 zip を作成
 ./publish.sh         # GitHub に Release を公開
 ```

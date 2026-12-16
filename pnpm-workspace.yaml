@@ -1,0 +1,3 @@
+# vitest の推移依存 vite をトップレベルから解決し、vite/client の型を参照できるようにする
+publicHoistPattern:
+  - vite

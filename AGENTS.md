@@ -7,14 +7,14 @@
 ## 技術スタック
 - 言語: JavaScript（ES Modules。バンドラなし、型は JSDoc + `tsc --checkJs`）
 - フレームワーク: なし（Chrome Extension Manifest V3、権限は `activeTab` と `storage`）
-- パッケージ管理: npm（開発用ツールのみ。拡張機能本体に外部ライブラリはない）
+- パッケージ管理: pnpm（開発用ツールのみ。拡張機能本体に外部ライブラリはない）
 - 開発ツール: vitest（jsdom）、ESLint、Prettier、TypeScript（型チェックのみ）
 
 ## コマンド
-- セットアップ: `npm install`
-- テスト: `npm test`（テストは対象ファイルの隣に `*.test.js` で置く）
-- lint: `npm run lint`（整形の確認は `npx prettier --check .`、整形は `npm run format`）
-- 型チェック: `npm run typecheck`
+- セットアップ: `pnpm install`
+- テスト: `pnpm test`（テストは対象ファイルの隣に `*.test.js` で置く）
+- lint: `pnpm run lint`（整形の確認は `pnpm exec prettier --check .`、整形は `pnpm run format`）
+- 型チェック: `pnpm run typecheck`
 - リリース: `./release.sh`（`manifest.json` と `icons/` と `src/` を `release/<ディレクトリ名>-v<version>.zip` にする。version は `manifest.json` から取る）
 - 投稿: `./publish.sh`（zip を GitHub に Release として公開する。外部への公開なので実行前にユーザーに確認する。コミット・push 済みでないと止まる）
 - 動作確認: `chrome://extensions/` でリポジトリのルートを「パッケージ化されていない拡張機能」として読み込む
@@ -57,4 +57,4 @@
 - `git push`、`git reset --hard`、強制的な上書きをしない
 - テストを通すためにテストを弱めたり、無効にしたりしない
 - `release/` や `*.zip` などのビルド成果物をコミットしない
-- `package-lock.json` はコミットする（`.gitignore` に入れない）
+- `pnpm-lock.yaml` はコミットする（`.gitignore` に入れない）
