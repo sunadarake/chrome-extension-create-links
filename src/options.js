@@ -11,8 +11,9 @@ const SAMPLE_TITLE = '  サンプル   [ページ] のタイトル ';
  * @param {() => Promise<import('./lib/options.js').Options>} deps.load
  * @param {(options: import('./lib/options.js').Options) => Promise<void>} deps.save
  * @param {ParentNode} deps.root
+ * @param {string} deps.version 表示する拡張機能のバージョン
  */
-export async function init({ load, save, root }) {
+export async function init({ load, save, root, version }) {
   /** @param {string} selector */
   const $ = (selector) =>
     /** @type {HTMLInputElement} */ (root.querySelector(selector));
@@ -34,6 +35,7 @@ export async function init({ load, save, root }) {
   const saveButton = /** @type {HTMLButtonElement} */ (
     root.querySelector('#save')
   );
+  const versionEl = /** @type {HTMLElement} */ (root.querySelector('#version'));
 
   /** @returns {import('./lib/options.js').Options} */
   const read = () => ({
@@ -65,6 +67,7 @@ export async function init({ load, save, root }) {
   };
 
   render(await load());
+  versionEl.textContent = version;
 
   root.addEventListener('change', () => {
     render(read());
@@ -84,5 +87,10 @@ export async function init({ load, save, root }) {
 }
 
 document.addEventListener('DOMContentLoaded', () =>
-  init({ load: loadOptions, save: saveOptions, root: document }),
+  init({
+    load: loadOptions,
+    save: saveOptions,
+    root: document,
+    version: chrome.runtime.getManifest().version,
+  }),
 );

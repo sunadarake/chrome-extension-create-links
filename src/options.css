@@ -128,3 +128,10 @@ legend,
 .save-status .icon {
   flex: none;
 }
+
+.version {
+  margin: 16px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: right;
+}

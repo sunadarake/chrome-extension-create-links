@@ -28,6 +28,7 @@ describe('options page', () => {
       }),
       save,
       root: document,
+      version: '2.1.0',
     });
 
     expect(q('input[value="markdown"]').checked).toBe(true);
@@ -42,8 +43,24 @@ describe('options page', () => {
     );
   });
 
+  it('拡張機能のバージョンを表示する', async () => {
+    await init({
+      load: async () => DEFAULT_OPTIONS,
+      save,
+      root: document,
+      version: '2.1.0',
+    });
+
+    expect(q('#version').textContent).toBe('2.1.0');
+  });
+
   it('HTML 以外では target と rel の設定を無効にする', async () => {
-    await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
+    await init({
+      load: async () => DEFAULT_OPTIONS,
+      save,
+      root: document,
+      version: '2.1.0',
+    });
     expect(q('#html-options').disabled).toBe(false);
 
     q('input[value="url"]').click();
@@ -52,7 +69,12 @@ describe('options page', () => {
   });
 
   it('Wiki を選ぶとプレビューが更新され、保存ボタンで保存される', async () => {
-    await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
+    await init({
+      load: async () => DEFAULT_OPTIONS,
+      save,
+      root: document,
+      version: '2.1.0',
+    });
 
     q('input[value="wiki"]').click();
 
@@ -70,7 +92,12 @@ describe('options page', () => {
   });
 
   it('変更しても保存ボタンを押すまで保存しない', async () => {
-    await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
+    await init({
+      load: async () => DEFAULT_OPTIONS,
+      save,
+      root: document,
+      version: '2.1.0',
+    });
 
     q('#noopener').click();
 
@@ -86,7 +113,12 @@ describe('options page', () => {
   });
 
   it('コピー後の表示を変更すると保存ボタンで保存する', async () => {
-    await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
+    await init({
+      load: async () => DEFAULT_OPTIONS,
+      save,
+      root: document,
+      version: '2.1.0',
+    });
 
     q('#close-delay').value = '1.3';
     q('#close-delay').dispatchEvent(new Event('change', { bubbles: true }));
@@ -102,7 +134,12 @@ describe('options page', () => {
   });
 
   it('メッセージ表示を OFF にすると表示時間欄を無効にし、ON に戻すと値が残る', async () => {
-    await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
+    await init({
+      load: async () => DEFAULT_OPTIONS,
+      save,
+      root: document,
+      version: '2.1.0',
+    });
     expect(q('#close-delay').disabled).toBe(false);
 
     q('#show-message').click();
@@ -120,7 +157,12 @@ describe('options page', () => {
   });
 
   it('表示時間が範囲外のときは保存ボタンを押しても保存しない', async () => {
-    await init({ load: async () => DEFAULT_OPTIONS, save, root: document });
+    await init({
+      load: async () => DEFAULT_OPTIONS,
+      save,
+      root: document,
+      version: '2.1.0',
+    });
 
     q('#close-delay').value = '5.5';
     q('#close-delay').dispatchEvent(new Event('change', { bubbles: true }));
@@ -135,6 +177,7 @@ describe('options page', () => {
       load: async () => ({ ...DEFAULT_OPTIONS, format: 'title' }),
       save,
       root: document,
+      version: '2.1.0',
     });
 
     q('#reset').click();
